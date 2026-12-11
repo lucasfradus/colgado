@@ -1,0 +1,218 @@
+// Modelo de datos de la v1 de Colgado (ver "Modelo de datos" en el plan).
+// Los montos son pesos argentinos enteros (Int): ARS no usa centavos en la práctica.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Categoria {
+  PELICULAS
+  BANDAS
+  DEPORTE
+}
+
+/// Plantilla de diseño. Cada una define qué campos editables tiene (ver src/lib/plantillas.ts).
+enum Plantilla {
+  PELICULA
+  BANDA
+  DEPORTE
+}
+
+enum Medida {
+  M30X40
+  M45X60
+}
+
+enum Terminacion {
+  LAMINA
+  ENMARCADO
+}
+
+/// NINGUNO para las láminas sin marco (así la combinación es única sin nulls).
+enum ColorMarco {
+  NINGUNO
+  NEGRO
+  BLANCO
+  MADERA
+}
+
+enum CondicionIva {
+  CONSUMIDOR_FINAL
+  MONOTRIBUTO
+  RESPONSABLE_INSCRIPTO
+  EXENTO
+}
+
+enum EstadoPedido {
+  PENDIENTE_PAGO
+  PAGADO
+  PARA_PRODUCIR
+  EN_PRODUCCION
+  DESPACHADO
+  ENTREGADO
+  CANCELADO
+  DEVUELTO
+}
+
+enum Transportista {
+  ANDREANI
+  CORREO_ARGENTINO
+}
+
+model Diseno {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  categoria   Categoria
+  plantilla   Plantilla
+  titulo      String
+  /// Texto para la ficha, SEO y el feed de Merchant Center.
+  descripcion String?
+  anio        Int?
+  /// Foto principal (opcional): las plantillas funcionan sin imagen, con la paleta.
+  imagenUrl   String?
+  /// 6 colores hex.
+  paleta      String[]
+  /// Valores por defecto de los campos editables de la plantilla.
+  campos      Json
+  destacado   Boolean   @default(false)
+  activo      Boolean   @default(true)
+  orden       Int       @default(0)
+  creadoEn    DateTime  @default(now())
+  editadoEn   DateTime  @updatedAt
+
+  items ItemPedido[]
+
+  @@index([activo, categoria])
+}
+
+/// Medida + terminación + color de marco. Es global: aplica a todos los diseños.
+model Variante {
+  id          String      @id @default(cuid())
+  medida      Medida
+  terminacion Terminacion
+  colorMarco  ColorMarco  @default(NINGUNO)
+  precio      Int
+  /// Paquete embalado, para cotizar el envío.
+  pesoGramos  Int
+  largoCm     Int
+  anchoCm     Int
+  altoCm      Int
+  activa      Boolean     @default(true)
+  creadoEn    DateTime    @default(now())
+  editadoEn   DateTime    @updatedAt
+
+  items ItemPedido[]
+
+  @@unique([medida, terminacion, colorMarco])
+}
+
+model Cliente {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  nombre       String
+  telefono     String?
+  /// DNI o CUIT, para la factura.
+  documento    String?
+  condicionIva CondicionIva @default(CONSUMIDOR_FINAL)
+  creadoEn     DateTime     @default(now())
+  editadoEn    DateTime     @updatedAt
+
+  pedidos Pedido[]
+}
+
+model Pedido {
+  id           String       @id @default(cuid())
+  /// Número visible para el cliente.
+  numero       Int          @unique @default(autoincrement())
+  clienteId    String
+  cliente      Cliente      @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  estado       EstadoPedido @default(PENDIENTE_PAGO)
+  subtotal     Int
+  costoEnvio   Int          @default(0)
+  total        Int
+  /// { calle, numero, piso, localidad, provincia, codigoPostal }
+  direccion    Json
+  /// Opción de envío cotizada y elegida en el checkout.
+  envioElegido Json?
+  /// De dónde vino el cliente: primer y último toque (UTM, referente, landing). Ver src/lib/atribucion.ts.
+  atribucion   Json?
+  creadoEn     DateTime     @default(now())
+  editadoEn    DateTime     @updatedAt
+  pagadoEn     DateTime?
+  despachadoEn DateTime?
+
+  items   ItemPedido[]
+  pagos   Pago[]
+  factura Factura?
+  envio   Envio?
+
+  @@index([estado, creadoEn])
+}
+
+model ItemPedido {
+  id                  String   @id @default(cuid())
+  pedidoId            String
+  pedido              Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  disenoId            String
+  diseno              Diseno   @relation(fields: [disenoId], references: [id], onDelete: Restrict)
+  varianteId          String
+  variante            Variante @relation(fields: [varianteId], references: [id], onDelete: Restrict)
+  cantidad            Int      @default(1)
+  precioUnitario      Int
+  /// Opciones de personalización elegidas: con esto se regenera el archivo de impresión.
+  opciones            Json
+  previewUrl          String?
+  archivoImpresionUrl String?
+
+  @@index([pedidoId])
+}
+
+model Pago {
+  id             String    @id @default(cuid())
+  pedidoId       String
+  pedido         Pedido    @relation(fields: [pedidoId], references: [id], onDelete: Restrict)
+  mpPaymentId    String?   @unique
+  estado         String
+  monto          Int
+  comision       Int?
+  acreditacionEn DateTime?
+  creadoEn       DateTime  @default(now())
+  editadoEn      DateTime  @updatedAt
+
+  @@index([pedidoId])
+}
+
+model Factura {
+  id          String    @id @default(cuid())
+  pedidoId    String    @unique
+  pedido      Pedido    @relation(fields: [pedidoId], references: [id], onDelete: Restrict)
+  /// A, B o C
+  tipo        String
+  numero      String?
+  cae         String?
+  caeVto      DateTime?
+  pdfUrl      String?
+  estado      String
+  /// Nota de crédito emitida, si hubo devolución.
+  notaCredito Json?
+  creadoEn    DateTime  @default(now())
+  editadoEn   DateTime  @updatedAt
+}
+
+model Envio {
+  id            String        @id @default(cuid())
+  pedidoId      String        @unique
+  pedido        Pedido        @relation(fields: [pedidoId], references: [id], onDelete: Restrict)
+  transportista Transportista
+  tracking      String?
+  etiquetaUrl   String?
+  estado        String
+  costo         Int
+  creadoEn      DateTime      @default(now())
+  editadoEn     DateTime      @updatedAt
+}

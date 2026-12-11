@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --color-papel: #f4f3ef;
+  --color-tinta: #111111;
+  --color-gris: #8a8a86;
+  --color-acento: #d94f2b;
+}
+
+:root {
+  --font-poster: "Inter Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+html {
+  background: var(--color-papel);
+  color: var(--color-tinta);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.prosa h2 {
+  @apply mt-8 mb-2 text-xl font-bold;
+}
+.prosa p,
+.prosa li {
+  @apply leading-relaxed text-neutral-700;
+}
+.prosa p {
+  @apply mb-3;
+}
+.prosa ul {
+  @apply mb-3 list-disc pl-5;
+}
+.prosa a {
+  @apply underline underline-offset-2;
+}

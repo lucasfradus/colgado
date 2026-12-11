@@ -15,9 +15,10 @@ export const PAGINAS_INFO: PaginaInfo[] = [
       {
         parrafos: [
           "1. Elegí un diseño del catálogo: películas, bandas o deporte.",
-          "2. En la ficha elegí la medida (30x40 o 45x60 cm), si lo querés solo lámina o enmarcado, y el color del marco. La vista previa te muestra el cuadro terminado.",
-          "3. Pagá con Mercado Pago: tarjeta de crédito o débito, dinero en cuenta o cuotas.",
-          "4. Te mandamos la factura por email y, cuando lo despachamos, el número de seguimiento.",
+          "2. En la ficha elegí la medida (30x40 o 45x60 cm), si lo querés solo lámina o enmarcado, y el color del marco. Si querés, cambiá los textos (un título, una fecha, una frase propia) y la paleta de colores. La vista previa te muestra el cuadro terminado.",
+          "3. Agregalo al carrito y, en el checkout, completá tus datos y la dirección. Ahí elegís el envío por Andreani o Correo Argentino.",
+          "4. Pagá con Mercado Pago: tarjeta de crédito o débito, dinero en cuenta o cuotas.",
+          "5. Te mandamos la factura por email y, cuando lo despachamos, el número de seguimiento. También podés ver el estado en \"Seguí tu pedido\".",
         ],
       },
       { titulo: "¿Dudas?", parrafos: [`Escribinos por WhatsApp o a ${SITE.email} y te ayudamos a elegir.`] },

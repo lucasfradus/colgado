@@ -35,3 +35,9 @@ describe("serializar y leer", () => {
     expect(leerToque(undefined)).toBeNull();
   });
 });
+
+describe("referente propio con puerto", () => {
+  it("no toma como externo al mismo sitio cuando el host trae puerto", () => {
+    expect(detectarToque(new URL("http://localhost:3000/checkout"), "http://localhost:3000/carrito", "localhost:3000")).toBeNull();
+  });
+});

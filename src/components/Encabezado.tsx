@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CATEGORIAS } from "@/lib/plantillas";
+import { BotonCarrito } from "./carrito/BotonCarrito";
 
 export function Encabezado() {
   return (
@@ -17,6 +18,7 @@ export function Encabezado() {
           <Link href="/catalogo" className="rounded-full bg-tinta px-4 py-2 text-white">
             Ver catálogo
           </Link>
+          <BotonCarrito />
         </nav>
       </div>
     </header>

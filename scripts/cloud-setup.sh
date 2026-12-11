@@ -24,6 +24,7 @@ if [ ! -f .env ]; then
 DATABASE_URL="$DB_URL"
 NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 ADMIN_PASSWORD="colgado-local"
+MP_SIMULADO="si"
 ADMIN_SESSION_SECRET="$(head -c 48 /dev/urandom | base64 | tr -d '\n')"
 ENV
 fi

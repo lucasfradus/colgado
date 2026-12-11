@@ -8,6 +8,9 @@ export function BarraAdmin() {
         <Link href="/admin" className="font-black uppercase">
           Colgado admin
         </Link>
+        <Link href="/admin/pedidos" className="hover:underline">
+          Pedidos
+        </Link>
         <Link href="/admin" className="hover:underline">
           Diseños
         </Link>

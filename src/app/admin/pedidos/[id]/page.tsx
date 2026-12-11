@@ -56,9 +56,14 @@ export default async function AdminPedido({ params }: PageProps<"/admin/pedidos/
                       <p className="font-bold">{i.diseno.titulo} <span className="font-normal text-neutral-500">x{i.cantidad}</span></p>
                       <p>{nombreVariante(o)}</p>
                       <p className="text-neutral-500">Paleta {PALETAS[o.paletaNombre]?.toLowerCase() ?? o.paletaNombre}</p>
-                      <Link href={`/admin/pedidos/${p.id}/imprimir/${i.id}`} target="_blank" className="mt-2 inline-block rounded bg-tinta px-3 py-1.5 text-xs font-semibold text-white">
-                        Archivo de impresión
-                      </Link>
+                      <div className="mt-2 flex gap-2">
+                        <a href={`/admin/pedidos/${p.id}/imprimir/${i.id}/png`} className="rounded bg-tinta px-3 py-1.5 text-xs font-semibold text-white">
+                          Descargar PNG 300 DPI
+                        </a>
+                        <Link href={`/admin/pedidos/${p.id}/imprimir/${i.id}`} target="_blank" className="rounded border px-3 py-1.5 text-xs font-semibold">
+                          Ver a tamaño de diseño
+                        </Link>
+                      </div>
                     </div>
                     <p className="text-sm tabular-nums">{formatearPrecio(i.precioUnitario * i.cantidad)}</p>
                   </li>

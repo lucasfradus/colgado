@@ -62,8 +62,12 @@ impresión de 3600x4800 a 300 DPI lo genera el servicio de render de la etapa 2.
   En producción, configurar el webhook en *Tus integraciones → Webhooks* con la URL
   `https://<dominio>/api/webhooks/mercadopago`, evento *Pagos*, y cargar `MP_WEBHOOK_SECRET`.
 - El envío se cotiza con una tabla provisoria por zona y peso (`src/lib/envios.ts`) hasta la etapa 3.
-- `/admin/pedidos/[id]/imprimir/[itemId]` muestra el póster a 900x1200 sin nada alrededor: es lo que
-  va a capturar el servicio de render a 4x (3600x4800).
+- **Archivo de impresión**: en el detalle del pedido, *Descargar PNG 300 DPI* pide al servicio de
+  render (`render/`, servicio aparte en Railway) que capture `/impresion/[itemId]` a 4x: PNG de
+  3600x4800 marcado a 300 DPI. Se genera a pedido desde las opciones guardadas, no hace falta guardarlo.
+  Configuración en `render/README.md`.
+- **Emails** por Resend (`RESEND_API_KEY`, `EMAIL_REMITENTE`): confirmación al aprobarse el pago y
+  aviso con el seguimiento la primera vez que el pedido pasa a *Despachado*. Sin clave, se loguean.
 
 ## Deploy en Railway
 

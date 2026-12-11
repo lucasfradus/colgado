@@ -11,6 +11,7 @@ import { carritoSchema, type ItemCarrito } from "./carrito";
 import { cotizarEnvio, PROVINCIAS, type OpcionEnvio } from "./envios";
 import { comisionDe, obtenerPago, type PagoMP } from "./mercadopago";
 import { enviarCompraServidor, medicionSchema, type Medicion } from "./conversiones";
+import { avisarCompra } from "./emails";
 
 /* ---------- Líneas del carrito, recalculadas en el servidor ---------- */
 
@@ -239,7 +240,7 @@ export async function marcarPagado(pedidoId: string, cuando: Date): Promise<bool
     where: { id: pedidoId, estado: { in: ["PENDIENTE_PAGO", "CANCELADO"] } },
     data: { estado: "PAGADO", pagadoEn: cuando },
   });
-  if (r.count === 1) await medirCompraServidor(pedidoId);
+  if (r.count === 1) await Promise.all([medirCompraServidor(pedidoId), avisarCompra(pedidoId)]);
   return r.count === 1;
 }
 

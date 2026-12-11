@@ -1,0 +1,15 @@
+{
+  "name": "colgado-render",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Servicio de render de Colgado: captura la página de impresión a 4x y devuelve el PNG de 3600x4800 a 300 DPI.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright": "1.66.0"
+  },
+  "engines": { "node": ">=22" }
+}

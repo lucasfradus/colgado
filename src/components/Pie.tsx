@@ -17,6 +17,9 @@ export function Pie() {
               {p.titulo}
             </Link>
           ))}
+          <Link href="/seguimiento" className="hover:underline">
+            Seguí tu pedido
+          </Link>
         </nav>
         <div className="flex flex-col items-start gap-3 text-sm">
           <BotonWhatsapp mensaje="Hola! Tengo una consulta sobre los cuadros de Colgado" ubicacion="pie" />

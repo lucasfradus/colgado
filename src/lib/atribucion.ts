@@ -77,7 +77,8 @@ export function detectarToque(url: URL, referente: string | null, hostPropio: st
   const tipoClick = CLICK_IDS.find((k) => p.get(k));
   const clickId = tipoClick ? { tipo: tipoClick, valor: p.get(tipoClick)!.slice(0, 200) } : undefined;
   const refHost = referente ? host(referente) : null;
-  const propio = hostPropio.replace(/^www\./, "").toLowerCase();
+  // x-forwarded-host puede traer el puerto (localhost:3000); el referente se compara sin él.
+  const propio = hostPropio.replace(/:\d+$/, "").replace(/^www\./, "").toLowerCase();
   const refExterno = refHost && refHost !== propio && !refHost.endsWith(`.${propio}`) ? refHost : null;
 
   if (UTM.some((k) => p.get(k))) {

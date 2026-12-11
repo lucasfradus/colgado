@@ -51,7 +51,10 @@ export function enviarEvento(evento: string, datos: Record<string, unknown> = {}
 }
 
 /** Evento de ecommerce: limpia el objeto anterior como pide GA4 para no mezclar ítems. */
-export function enviarEventoEcommerce(evento: string, ecommerce: { items: ItemGA4[]; value?: number; item_list_name?: string }) {
+export function enviarEventoEcommerce(
+  evento: string,
+  ecommerce: { items: ItemGA4[]; value?: number; item_list_name?: string; shipping_tier?: string; payment_type?: string },
+) {
   if (typeof window === "undefined") return;
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ ecommerce: null });
